@@ -1,4 +1,4 @@
-# from gpiozero import Button
+from gpiozero import Button
 from signal import pause
 import time
 
@@ -17,7 +17,6 @@ W_CIRCUMFERENCE = 2.096
 
 mph = 0
 distance = 0
-
 clicks = 0
 start_time = time.monotonic()
 last_time = time.monotonic()
@@ -35,21 +34,20 @@ def click_plus():
     last_time = pres_time
 
 
-def auto_pedal():
-    click_plus()
-    time.sleep(1.00)
-
-
-# button = Button("BOARD11")
-# button.when_pressed = click_plus
+button = Button("BOARD11", bounce_time=0.02)
+button.when_pressed = click_plus
 
 
 while True:
     time_elapsed = time.monotonic() - start_time
+
+    if time.monotonic() - last_time > 3:
+        rpm = 0
+        mph = 0
 
     seconds = int(time_elapsed % 60)
     minutes = int(time_elapsed/60) % 60
     hours = int(time_elapsed/3600)
     print(f"MPH: {mph}     RPM: {rpm}      Clicks: {
           clicks}      Dist: {distance:.2f}mi time: {hours:02}:{minutes:02}:{seconds:02}\033[K", end="\r", flush=True)
-    auto_pedal()
+    time.sleep(0.25)
