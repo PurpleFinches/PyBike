@@ -15,35 +15,29 @@ GEAR = 2.4
 # on a 700x23c road tire. These are all virtual measurements for the road bike.
 W_CIRCUMFERENCE = 2.096
 
-start_time = time.monotonic()
-pres_time = time.monotonic()
-last_time = time.monotonic()
-time_gap = pres_time - last_time
-time_elapsed = 0
-
-rpm = 0
 mph = 0
 distance = 0
+
 clicks = 0
+start_time = time.monotonic()
+last_time = time.monotonic()
+rpm = 0
 
 
 def click_plus():
-    global clicks, pres_time, last_time, time_gap, rpm, distance, mph, time_elapsed
-    # Pull time out of the function so it doesn't only run when the flywheel is spinning
     pres_time = time.monotonic()
-    time_gap = pres_time - last_time
-    last_time = time.monotonic()
-    time_elapsed = time.monotonic() - start_time
+    global clicks, last_time, rpm, distance, mph, time_elapsed
 
     clicks += 1
-    rpm = 60 / time_gap
+    rpm = 60 / (pres_time - last_time)
     distance = ((clicks * GEAR * W_CIRCUMFERENCE) / 1609.344)
     mph = ((rpm * GEAR * W_CIRCUMFERENCE * 60) / 1609.344)
+    last_time = pres_time
 
 
 def auto_pedal():
     click_plus()
-    time.sleep(0.75)
+    time.sleep(1.00)
 
 
 # button = Button("BOARD11")
@@ -51,6 +45,8 @@ def auto_pedal():
 
 
 while True:
+    time_elapsed = time.monotonic() - start_time
+
     seconds = int(time_elapsed % 60)
     minutes = int(time_elapsed/60) % 60
     hours = int(time_elapsed/3600)
