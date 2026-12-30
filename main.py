@@ -1,6 +1,16 @@
 from gpiozero import Button
 from signal import pause
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QApplication,
+    QMainWindow,
+    QPushButton,
+    QWidget,
+)
+from layout_colorwidget import Color
 import time
+import sys
 
 # Stationary bikes don't use a real road speed (which is why they use wattage),
 # so I'm using GEAR here to simulate 80RPM to read as about 15MPH. The GEAR is
@@ -38,16 +48,50 @@ button = Button("BOARD11", bounce_time=0.02)
 button.when_pressed = click_plus
 
 
-while True:
-    time_elapsed = time.monotonic() - start_time
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
 
-    if time.monotonic() - last_time > 3:
-        rpm = 0
-        mph = 0
+        self.setWindowTitle("PyBike")
 
-    seconds = int(time_elapsed % 60)
-    minutes = int(time_elapsed/60) % 60
-    hours = int(time_elapsed/3600)
-    print(f"MPH: {mph}     RPM: {rpm}      Clicks: {
-          clicks}      Dist: {distance:.2f}mi time: {hours:02}:{minutes:02}:{seconds:02}\033[K", end="\r", flush=True)
-    time.sleep(0.25)
+        layout = QHBoxLayout()
+
+        btn1 = QPushButton("Start Run")
+        btn2 = QPushButton("History")
+        btn3 = QPushButton("Exit")
+
+        layout.addWidget(btn1)
+        layout.addWidget(btn2)
+        layout.addWidget(btn3)
+
+        widget = QWidget()
+        widget.setLayout(layout)
+        self.setCentralWidget(widget)
+
+        # btn1 = QPushButton("Start Run")
+        # self.setFixedSize(QSize(40, 30))
+
+        # self.setCentralWidget(btn1)
+
+
+app = QApplication(sys.argv)
+
+window = MainWindow()
+window.show()
+
+app.exec()
+
+
+# while True:
+#     time_elapsed = time.monotonic() - start_time
+#
+#     if time.monotonic() - last_time > 3:
+#         rpm = 0
+#         mph = 0
+#
+#     seconds = int(time_elapsed % 60)
+#     minutes = int(time_elapsed/60) % 60
+#     hours = int(time_elapsed/3600)
+#     print(f"MPH: {mph}     RPM: {rpm}      Clicks: {
+#           clicks}      Dist: {distance:.2f}mi time: {hours:02}:{minutes:02}:{seconds:02}\033[K", end="\r", flush=True)
+#     time.sleep(0.25)
