@@ -8,7 +8,6 @@ from PySide6.QtWidgets import (
     QPushButton,
     QWidget,
 )
-from layout_colorwidget import Color
 import time
 import sys
 
@@ -57,12 +56,18 @@ class MainWindow(QMainWindow):
         layout = QHBoxLayout()
 
         btn1 = QPushButton("Start Run")
+        btn1.setFixedSize(200, 120)
         btn2 = QPushButton("History")
+        btn2.setFixedSize(200, 120)
         btn3 = QPushButton("Exit")
+        btn3.setFixedSize(200, 120)
 
         layout.addWidget(btn1)
         layout.addWidget(btn2)
         layout.addWidget(btn3)
+
+        layout.setContentsMargins(100, 0, 100, 0)
+        layout.setSpacing(20)
 
         widget = QWidget()
         widget.setLayout(layout)
